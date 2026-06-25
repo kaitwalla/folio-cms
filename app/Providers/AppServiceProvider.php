@@ -8,6 +8,7 @@ use App\Fields\FieldTypeRegistry;
 use App\Folio\Folio;
 use App\Models\ContentEntry;
 use App\Observers\ContentEntryObserver;
+use App\Support\SiteSettings;
 use App\Theming\ThemeManager;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ThemeManager::class);
         $this->app->singleton(BlockRenderer::class);
         $this->app->singleton(BlockSerializer::class);
+        $this->app->singleton(SiteSettings::class);
         $this->app->singleton(Folio::class);
     }
 

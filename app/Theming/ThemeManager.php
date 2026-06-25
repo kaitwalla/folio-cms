@@ -3,6 +3,7 @@
 namespace App\Theming;
 
 use App\Models\ContentEntry;
+use App\Support\SiteSettings;
 use Illuminate\Support\Arr;
 use Illuminate\View\Factory;
 use InvalidArgumentException;
@@ -38,7 +39,12 @@ class ThemeManager
 
     public function boot(?string $active = null): void
     {
-        $active ??= config('folio.themes.active', 'app');
+        $default = (string) config('folio.themes.active', 'app');
+        $active ??= app(SiteSettings::class)->activeTheme($default);
+
+        if (! isset($this->themes[$active]) && $active !== $default) {
+            $active = $default;
+        }
 
         $paths = $this->pathsFor($active);
 
@@ -89,5 +95,19 @@ class ThemeManager
         }
 
         return $paths;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function options(): array
+    {
+        $themes = config('folio.themes.available', []);
+
+        return collect($themes)
+            ->mapWithKeys(fn (array $theme, string $name): array => [
+                $name => (string) ($theme['label'] ?? str($name)->replace('-', ' ')->title()),
+            ])
+            ->all();
     }
 }
