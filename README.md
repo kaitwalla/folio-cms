@@ -55,6 +55,14 @@ Check the typed field index in PostgreSQL:
 docker compose exec -T postgres psql -U folio -d folio -c "SET enable_seqscan=off; EXPLAIN SELECT * FROM field_values WHERE field_key = 'price' AND value_decimal > 50 ORDER BY value_decimal;"
 ```
 
+## Plugins and Themes
+
+Manage extensions in `config/folio.php`.
+
+Plugins implement `App\Folio\FolioPlugin` and can register block renderers, field types, and theme paths through the `App\Folio\Folio` registry.
+
+Themes are ordered Blade view paths. The active theme is selected with `FOLIO_THEME`, and child themes may declare a `parent`. Content views resolve through `theme::content.{type}` with a fallback to `theme::content.default`; block rendering prefers `theme::blocks.{type}` before falling back to PHP renderers.
+
 ## WordPress Importer
 
 The importer reads from the `wordpress` database connection only. Its write host is deliberately set to `127.0.0.1:1` so accidental writes to the source fail.

@@ -14,12 +14,15 @@ use App\Blocks\Renderers\ParagraphRenderer;
 use App\Blocks\Renderers\PatternRefRenderer;
 use App\Blocks\Renderers\QuoteRenderer;
 use App\Blocks\Renderers\RawHtmlRenderer;
+use App\Theming\ThemeManager;
 use Illuminate\Support\Arr;
 use Illuminate\Support\HtmlString;
 use InvalidArgumentException;
 
 class BlockRenderer
 {
+    public function __construct(private readonly ThemeManager $themes) {}
+
     /** @var array<string, class-string<RendersBlock>> */
     private array $renderers = [
         'paragraph' => ParagraphRenderer::class,
@@ -44,6 +47,12 @@ class BlockRenderer
     public function render(array $block): string
     {
         $type = (string) ($block['type'] ?? '');
+        $view = $this->themes->blockView($type);
+
+        if ($view !== null) {
+            return view($view, ['block' => $block])->render();
+        }
+
         $renderer = $this->renderers[$type] ?? null;
 
         if ($renderer === null) {
